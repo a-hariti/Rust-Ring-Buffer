@@ -1,8 +1,22 @@
+/// Errors that can occur when operating on the Ringbuffer.
 #[derive(Debug, PartialEq)]
 pub enum BufferError {
+    /// Returned when attempting to push to a full buffer.
     Full,
 }
 
+/// A fixed-size ring buffer (circular buffer) implementation.
+///
+/// # Examples
+///
+/// ```
+/// use ring_buffer::Ringbuffer;
+///
+/// let mut buffer: Ringbuffer<u8, 3> = Ringbuffer::new();
+/// buffer.push(1).unwrap();
+/// buffer.push(2).unwrap();
+/// assert_eq!(buffer.pop(), Some(1));
+/// ```
 #[derive(Debug)]
 pub struct Ringbuffer<T, const N: usize> {
     head: usize,
@@ -23,18 +37,24 @@ impl<T, const N: usize> Default for Ringbuffer<T, N> {
 }
 
 impl<T, const N: usize> Ringbuffer<T, N> {
+    /// Creates a new, empty `Ringbuffer`.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Returns `true` if the buffer is full.
     pub fn is_full(&self) -> bool {
         self.count == N
     }
 
+    /// Returns `true` if the buffer is empty.
     pub fn is_empty(&self) -> bool {
         self.count == 0
     }
 
+    /// Pushes an item into the buffer.
+    ///
+    /// Returns [`Err(BufferError::Full)`](BufferError::Full) if the buffer is full.
     pub fn push(&mut self, item: T) -> Result<(), BufferError> {
         if self.is_full() {
             return Err(BufferError::Full);
@@ -45,6 +65,9 @@ impl<T, const N: usize> Ringbuffer<T, N> {
         Ok(())
     }
 
+    /// Removes and returns the oldest item from the buffer.
+    ///
+    /// Returns `None` if the buffer is empty.
     pub fn pop(&mut self) -> Option<T> {
         if self.is_empty() {
             return None;
