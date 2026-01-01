@@ -11,14 +11,20 @@ pub struct Ringbuffer<T, const N: usize> {
     buffer: [Option<T>; N],
 }
 
-impl<T, const N: usize> Ringbuffer<T, N> {
-    pub fn new() -> Self {
-        Ringbuffer {
+impl<T, const N: usize> Default for Ringbuffer<T, N> {
+    fn default() -> Self {
+        Self {
             head: 0,
             tail: 0,
             count: 0,
-            buffer: std::array::from_fn(|_| None),
+            buffer: [const { None }; N],
         }
+    }
+}
+
+impl<T, const N: usize> Ringbuffer<T, N> {
+    pub fn new() -> Self {
+        Self::default()
     }
 
     fn is_full(&self) -> bool {
