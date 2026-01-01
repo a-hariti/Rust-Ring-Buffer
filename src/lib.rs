@@ -27,11 +27,11 @@ impl<T, const N: usize> Ringbuffer<T, N> {
         Self::default()
     }
 
-    fn is_full(&self) -> bool {
+    pub fn is_full(&self) -> bool {
         self.count == N
     }
 
-    fn is_empty(&self) -> bool {
+    pub fn is_empty(&self) -> bool {
         self.count == 0
     }
 
